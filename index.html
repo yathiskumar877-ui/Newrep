@@ -1,1 +1,128 @@
 
+<!DOCTYPE html>
+<html>
+<head>
+    <title>X-O Game</title>
+    <style>
+        body {
+            font-family: Arial;
+            text-align: center;
+            background: #17172b;
+            color: white;
+        }
+
+        h1 {
+            color: #00e5ff;
+            margin-top: 40px;
+        }
+
+        .board {
+            display: grid;
+            grid-template-columns: repeat(3, 90px);
+            gap: 10px;
+            justify-content: center;
+            margin: 30px;
+        }
+
+        .cell {
+            width: 90px;
+            height: 90px;
+            background: #292945;
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 40px;
+            font-weight: bold;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        #status {
+            font-size: 22px;
+            color: #00e5ff;
+        }
+
+        .reset {
+            padding: 12px 25px;
+            background: #00e5ff;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>🎮 X - O GAME</h1>
+
+    <p id="status">Player X's Turn</p>
+
+    <div class="board">
+        <button class="cell" onclick="play(0)"></button>
+        <button class="cell" onclick="play(1)"></button>
+        <button class="cell" onclick="play(2)"></button>
+        <button class="cell" onclick="play(3)"></button>
+        <button class="cell" onclick="play(4)"></button>
+        <button class="cell" onclick="play(5)"></button>
+        <button class="cell" onclick="play(6)"></button>
+        <button class="cell" onclick="play(7)"></button>
+        <button class="cell" onclick="play(8)"></button>
+    </div>
+
+    <button class="reset" onclick="resetGame()">Restart Game</button>
+
+    <script>
+        let current = "X";
+        let cells = document.querySelectorAll(".cell");
+        let status = document.getElementById("status");
+        let gameOver = false;
+
+        function play(index) {
+            if (cells[index].innerText !== "" || gameOver)
+                return;
+
+            cells[index].innerText = current;
+
+            let win = [
+                [0,1,2], [3,4,5], [6,7,8],
+                [0,3,6], [1,4,7], [2,5,8],
+                [0,4,8], [2,4,6]
+            ];
+
+            for (let combo of win) {
+                let [a,b,c] = combo;
+
+                if (
+                    cells[a].innerText === current &&
+                    cells[b].innerText === current &&
+                    cells[c].innerText === current
+                ) {
+                    status.innerText = "🎉 Player " + current + " Wins!";
+                    gameOver = true;
+                    return;
+                }
+            }
+
+            if ([...cells].every(cell => cell.innerText !== "")) {
+                status.innerText = "Game Draw!";
+                gameOver = true;
+                return;
+            }
+
+            current = current === "X" ? "O" : "X";
+            status.innerText = "Player " + current + "'s Turn";
+        }
+
+        function resetGame() {
+            cells.forEach(cell => cell.innerText = "");
+            current = "X";
+            gameOver = false;
+            status.innerText = "Player X's Turn";
+        }
+    </script>
+
+</body>
+</html>
+
