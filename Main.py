@@ -1,61 +1,135 @@
 
-board = [" " for _ in range(9)]
+from flask import Flask, render_template_string
+import os
 
-def display():
-    print()
-    for i in range(0, 9, 3):
-        print(" | ".join(board[i:i+3]))
-        if i < 6:
-            print("--+---+--")
-    print()
+app = Flask(__name__)
 
-def check_winner():
-    wins = [
-        (0,1,2), (3,4,5), (6,7,8),
-        (0,3,6), (1,4,7), (2,5,8),
-        (0,4,8), (2,4,6)
-    ]
+HTML = """
+<!DOCTYPE html>
+<html>
+<head>
+    <title>XO Game</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        body {
+            background: #151525;
+            color: white;
+            font-family: Arial;
+            text-align: center;
+            padding: 25px;
+        }
+        h1 { color: #00e5ff; }
+        .board {
+            display: grid;
+            grid-template-columns: repeat(3, 90px);
+            gap: 8px;
+            justify-content: center;
+            margin: 30px auto;
+        }
+        .cell {
+            width: 90px;
+            height: 90px;
+            font-size: 40px;
+            font-weight: bold;
+            border: 0;
+            border-radius: 12px;
+            background: #292943;
+            color: white;
+        }
+        button:active { background: #444466; }
+        #status { font-size: 20px; margin: 20px; }
+        .reset {
+            padding: 12px 25px;
+            background: #00bcd4;
+            color: black;
+            border: none;
+            border-radius: 8px;
+            font-size: 17px;
+        }
+    </style>
+</head>
+<body>
 
-    for a, b, c in wins:
-        if board[a] == board[b] == board[c] != " ":
-            return board[a]
+<h1> XO GAME </h1>
+<p>Two Player Game</p>
 
-    return None
+<div id="status">Player X Turn</div>
 
-def play():
-    player = "X"
+<div class="board">
+    <button class="cell" onclick="play(0)"></button>
+    <button class="cell" onclick="play(1)"></button>
+    <button class="cell" onclick="play(2)"></button>
+    <button class="cell" onclick="play(3)"></button>
+    <button class="cell" onclick="play(4)"></button>
+    <button class="cell" onclick="play(5)"></button>
+    <button class="cell" onclick="play(6)"></button>
+    <button class="cell" onclick="play(7)"></button>
+    <button class="cell" onclick="play(8)"></button>
+</div>
 
-    print("WELCOME TO XO GAME!")
-    print("Choose positions from 1 to 9")
+<button class="reset" onclick="resetGame()">Restart Game</button>
 
-    while True:
-        display()
+<script>
+let board = ["","","","","","","","",""];
+let player = "X";
+let gameOver = false;
 
-        try:
-            pos = int(input(f"Player {player}, enter position: ")) - 1
+const cells = document.querySelectorAll(".cell");
 
-            if pos < 0 or pos > 8 or board[pos] != " ":
-                print("Invalid position! Try again.")
-                continue
+const wins = [
+    [0,1,2], [3,4,5], [6,7,8],
+    [0,3,6], [1,4,7], [2,5,8],
+    [0,4,8], [2,4,6]
+];
 
-        except ValueError:
-            print("Enter numbers only!")
-            continue
+function play(i) {
+    if (board[i] !== "" || gameOver) return;
 
-        board[pos] = player
+    board[i] = player;
+    cells[i].textContent = player;
 
-        winner = check_winner()
+    let won = wins.some(line =>
+        line.every(index => board[index] === player)
+    );
 
-        if winner:
-            display()
-            print(f"Player {winner} WINS!")
-            break
+    if (won) {
+        document.getElementById("status").textContent =
+            "Player " + player + " Wins!";
+        gameOver = true;
+        return;
+    }
 
-        if " " not in board:
-            display()
-            print("GAME DRAW!")
-            break
+    if (board.every(cell => cell !== "")) {
+        document.getElementById("status").textContent = "Game Draw!";
+        gameOver = true;
+        return;
+    }
 
-        player = "O" if player == "X" else "X"
+    player = player === "X" ? "O" : "X";
+    document.getElementById("status").textContent =
+        "Player " + player + " Turn";
+}
 
-play()
+function resetGame() {
+    board = ["","","","","","","","",""];
+    player = "X";
+    gameOver = false;
+
+    cells.forEach(cell => cell.textContent = "");
+
+    document.getElementById("status").textContent =
+        "Player X Turn";
+}
+</script>
+
+</body>
+</html>
+"""
+
+@app.route("/")
+def home():
+    return render_template_string(HTML)
+
+if __name__ == "__main__":
+    port = int(os.environ.get("PORT", 10000))
+    app.run(host="0.0.0.0", port=port)
